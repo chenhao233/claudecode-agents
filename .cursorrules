@@ -1,0 +1,222 @@
+# Instructions
+
+本文件包含适用于 **Cursor AI** 和 **Claude Code** 的统一规则和指南。
+
+## 通用规则（适用于所有 AI 助手）
+
+### 学习和改进
+在交互过程中，如果发现任何可复用的内容（如库版本、模型名称），特别是关于错误修复或纠正的内容，应该记录到本文件的 `Lessons` 部分，避免重复犯错。
+
+### 任务规划
+使用本文件的 `Scratchpad` 部分来组织思路。接到新任务时应该：
+1. 先查看 Scratchpad 的内容
+2. 清理不相关的旧任务（如有必要）
+3. 解释当前任务
+4. 规划执行步骤
+
+使用 todo 标记来表示进度：
+```
+[X] Task 1
+[ ] Task 2
+```
+
+完成子任务后及时更新进度。完成里程碑时，在 Scratchpad 中反思和规划，保持对任务全局和进度的把控。
+
+## Claude Code 特定规则
+
+### 语言要求
+- **所有回复必须使用简体中文**
+
+### 工作原则
+1. **先规划，再执行**：对任何问题，先分析和规划，再开始执行
+2. **避免过度工程**：不要 over-engineer，保持方案简洁实用
+3. **记录经验教训**：执行过程中遇到问题时，将经验教训记录回本文件
+
+### 代码规范
+- **JavaScript**：统一使用 camelCase 风格
+- **Python**：变量命名遵循驼峰风格
+- **前端开发**：使用 TailwindCSS
+
+### 文件操作
+- **先读后改**：编辑文件前必须先读取文件内容
+- **记录依赖问题**：安装依赖时如遇到错误，将解决方案记录到本文件
+
+### Git 操作
+- 由于 Cursor 的限制，提交多行消息时先写入文件，使用 `git commit -F <filename>` 提交，然后删除文件
+- 提交消息和 PR 标题中包含 `[Cursor]` 标记
+
+### 测试要求
+- Python 脚本测试需要运行 pytest，确保 100% 通过
+
+# Tools
+
+Note all the tools are in python3. So in the case you need to do batch processing, you can always consult the python files and write your own script.
+
+[NOTE TO CURSOR: Since no API key is configured, please ignore both the Screenshot Verification and LLM sections below.]
+[NOTE TO USER: If you have configured or plan to configure an API key in the future, simply delete these two notice lines to enable these features.]
+
+## Screenshot Verification
+
+The screenshot verification workflow allows you to capture screenshots of web pages and verify their appearance using LLMs. The following tools are available:
+
+1. Screenshot Capture:
+```bash
+venv/bin/python3 tools/screenshot_utils.py URL [--output OUTPUT] [--width WIDTH] [--height HEIGHT]
+```
+
+2. LLM Verification with Images:
+```bash
+venv/bin/python3 tools/llm_api.py --prompt "Your verification question" --provider {openai|anthropic} --image path/to/screenshot.png
+```
+
+Example workflow:
+```python
+from screenshot_utils import take_screenshot_sync
+from llm_api import query_llm
+
+# Take a screenshot
+
+screenshot_path = take_screenshot_sync('https://example.com', 'screenshot.png')
+
+# Verify with LLM
+
+response = query_llm(
+    "What is the background color and title of this webpage?",
+    provider="openai",  # or "anthropic"
+    image_path=screenshot_path
+)
+print(response)
+```
+
+## LLM
+
+You always have an LLM at your side to help you with the task. For simple tasks, you could invoke the LLM by running the following command:
+```
+venv/bin/python3 ./tools/llm_api.py --prompt "What is the capital of France?" --provider "anthropic"
+```
+
+
+But usually it's a better idea to check the content of the file and use the APIs in the `tools/llm_api.py` file to invoke the LLM if needed.
+
+## Web browser
+
+You could use the `tools/web_scraper.py` file to scrape the web.
+```bash
+venv/bin/python3 ./tools/web_scraper.py --max-concurrent 3 URL1 URL2 URL3
+```
+This will output the content of the web pages.
+
+## Search engine
+
+You could use the `tools/search_engine.py` file to search the web.
+```bash
+venv/bin/python3 ./tools/search_engine.py "your search keywords"
+```
+This will output the search results in the following format:
+```
+URL: https://example.com
+Title: This is the title of the search result
+Snippet: This is a snippet of the search result
+```
+If needed, you can further use the `web_scraper.py` file to scrape the web page content.
+
+# Lessons
+
+## User Specified Lessons
+
+- You have a python venv in ./venv. Always use (activate) it when doing python development. First, to check whether 'uv' is available, use `which uv`. If that's the case, first activate the venv, and then use `uv pip install` to install packages. Otherwise, fall back to `pip`.
+- Include info useful for debugging in the program output.
+- Read the file before you try to edit it.
+- Due to Cursor's limit, when you use `git` and `gh` and need to submit a multiline commit message, first write the message in a file, and then use `git commit -F <filename>` or similar command to commit. And then remove the file. Include "[Cursor] " in the commit message and PR title.
+
+## Cursor learned
+
+- For search results, ensure proper handling of different character encodings (UTF-8) for international queries
+- Add debug information to stderr while keeping the main output clean in stdout for better pipeline integration
+- When using seaborn styles in matplotlib, use 'seaborn-v0_8' instead of 'seaborn' as the style name due to recent seaborn version changes
+- When searching for recent news, use the current year (2025) instead of previous years, or simply use the "recent" keyword to get the latest information
+- When installing npm packages globally without sudo, configure npm to use user directory: `npm config set prefix '~/.npm-global'` and add `~/.npm-global/bin` to PATH
+- Claude Code installation: If curl script fails due to region restrictions, use npm installation method: `npm install -g @anthropic-ai/claude-code` (requires Node.js 18+)
+- When configuring Anthropic API with custom base_url, do not include /v1 in the URL as the SDK automatically adds it (e.g., use https://yunwu.ai instead of https://yunwu.ai/v1)
+- When adding MCP servers with URLs containing special characters (?, &, etc.) in zsh, wrap the URL in quotes to prevent zsh glob expansion: `claude mcp add --transport http <name> 'https://url?param=value'`
+- When adding stdio MCP servers with npx commands containing options like -y, use -- separator: `claude mcp add --transport stdio <name> -- npx -y <package> <args>`
+- Claude Code agents are automatically loaded from `.claude/agents/` directory. Each agent is a Markdown file with frontmatter containing `name` and `description` fields. Use the provided `start_claude.sh` script to start Claude Code with all configured agents.
+- API Error "/v1/v1/messages": This indicates base_url contains /v1 but SDK auto-adds /v1, causing duplication. Solution: Ensure base_url does NOT include /v1 (e.g., use https://api.example.com instead of https://api.example.com/v1). Check environment variables and MCP server configurations. **已修复**：tools/llm_api.py 中所有 base_url 已移除 /v1。
+- To ensure all Claude Code agents output in Chinese, add "**语言要求**：所有回复必须使用简体中文" to each agent's prompt in the "工作方式" section. This has been added to all 10 agents.
+
+# Scratchpad
+
+## 当前任务
+
+### 统一规则管理（2025-11-16）✅ 已完成
+[X] 整合 Claude Code 规则到 .cursorrules 文件
+[X] 添加"Claude Code 特定规则"章节
+[X] 更新 router-hao 和 memory-hao 配置，引用 .cursorrules
+[X] 创建规则管理说明文档（docs/README_RULES.md）
+[X] 更新主 README.md，添加规则管理文档链接
+
+**改进成果**：
+✅ 统一规则管理：所有 AI 助手（Cursor AI 和 Claude Code）的规则都在 `.cursorrules` 文件中
+✅ 明确的规则结构：通用规则、Claude Code 特定规则、工具指南、经验教训、Scratchpad
+✅ Agent 配置优化：关键 agent 明确引用 `.cursorrules` 文件
+✅ 完善的文档：创建了规则管理说明文档，包含最佳实践和常见问题
+
+**统一规则管理的优势**：
+- 单一来源：所有规则集中在一个文件中，避免分散和冲突
+- 易于维护：更新规则只需编辑一个文件
+- 一致性：确保所有 AI 助手遵循相同的规则
+- 可追溯：通过 Git 版本控制跟踪规则的演进
+
+---
+
+### 项目架构优化和代码结构审查（2025-11-16）✅ 已完成
+[X] 删除冗余的 agents_config.json 文件（已被 .claude/agents/*.md 取代）
+[X] 简化 start_claude.sh 脚本，移除读取 agents_config.json 的逻辑
+[X] 删除冗余的 CLAUDE.md 文件，内容已在 .cursorrules 中
+[X] 优化主 README.md，简化内容并改进结构
+[X] 更新 .cursorrules 的 Scratchpad，移除旧任务记录
+[X] 检查并优化 requirements.txt，移除未使用的依赖（添加了详细注释）
+[X] 更新所有文档，移除对 agents_config.json 的引用
+
+**优化成果**：
+✅ 移除冗余配置文件（agents_config.json、CLAUDE.md）
+✅ 简化启动脚本逻辑，让 Claude Code 自动加载 .claude/agents/ 目录中的配置
+✅ 统一文档，避免信息重复和不一致
+✅ 更新所有文档引用，确保准确性
+✅ 优化 requirements.txt，添加清晰的注释说明每个依赖的用途
+
+**项目结构现在更清晰**：
+- Agent 配置统一在 `.claude/agents/` 目录（Markdown 格式）
+- 启动脚本简化，自动加载所有 agent
+- 文档结构清晰，无冗余信息
+- 依赖管理明确，每个依赖都有说明
+
+---
+
+### 安全性增强和代码质量改进（2025-11-16）✅ 已完成
+[X] 创建 .gitignore 文件，忽略敏感信息和日志文件
+[X] 移除 daily_news_auto.py 和 daily_news.sh 中的硬编码敏感信息
+[X] 修复硬编码的绝对路径，改用相对路径和自动检测
+[X] 修复 daily_news.sh 中的文件引用不一致（news_history.txt vs news_history.json）
+[X] 创建 env.example 模板文件，提供配置示例
+[X] 更新 README.md 和文档，添加安全警告和配置说明
+[X] 优化 daily_news_auto.py，使用 pathlib 和环境变量
+
+**安全改进成果**：
+✅ 敏感信息保护：所有 API 密钥和敏感信息移至 .env 文件
+✅ 环境变量管理：创建 env.example 模板，提供清晰的配置指南
+✅ 版本控制安全：.gitignore 确保敏感文件不被提交
+✅ 路径可移植性：移除硬编码路径，提高代码可移植性
+✅ 文件一致性：统一使用 news_history.json 格式
+
+**代码质量提升**：
+✅ 使用 pathlib 替代字符串路径操作
+✅ 添加环境变量检查和友好的错误提示
+✅ 使用 python-dotenv 自动加载环境变量
+✅ 脚本自动检测项目根目录，支持从任意位置运行
+
+**安全最佳实践**：
+- 所有敏感信息通过环境变量配置
+- .env 文件被 .gitignore 忽略
+- 提供 env.example 作为配置模板
+- README 中添加安全警告和配置说明

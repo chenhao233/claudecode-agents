@@ -1,0 +1,24 @@
+# Web scraping and screenshot tools
+# Used by: tools/web_scraper.py, tools/screenshot_utils.py
+playwright>=1.41.0
+html5lib>=1.1
+
+# Search engine
+# Used by: tools/search_engine.py
+duckduckgo-search>=7.2.1
+
+# LLM API integration
+# Used by: tools/llm_api.py
+openai>=1.59.8           # OpenAI API (o1 support)
+anthropic>=0.42.0        # Anthropic Claude API
+google-generativeai      # Google Gemini API
+python-dotenv>=1.0.0     # Environment variable management
+
+# Testing frameworks
+unittest2>=1.1.0
+pytest>=8.0.0
+pytest-asyncio>=0.23.5
+
+# gRPC for Google Generative AI
+# Prevents WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+grpcio==1.70.0
