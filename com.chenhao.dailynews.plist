@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.chenhao.dailynews</string>
+    
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>/Users/chenhao_macbook/Downloads/cursortmp/claudecode——agents/daily_news.sh</string>
+    </array>
+    
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>8</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+    
+    <key>StandardOutPath</key>
+    <string>/Users/chenhao_macbook/Downloads/cursortmp/claudecode——agents/logs/daily_news_stdout.log</string>
+    
+    <key>StandardErrorPath</key>
+    <string>/Users/chenhao_macbook/Downloads/cursortmp/claudecode——agents/logs/daily_news_stderr.log</string>
+    
+    <key>WorkingDirectory</key>
+    <string>/Users/chenhao_macbook/Downloads/cursortmp/claudecode——agents</string>
+    
+    <key>RunAtLoad</key>
+    <false/>
+    
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    </dict>
+</dict>
+</plist>
+

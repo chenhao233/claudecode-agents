@@ -192,6 +192,39 @@ memory-hao 支持按以下维度检索：
 - `search_engine.py` - 网络搜索工具
 - `web_scraper.py` - 网页内容抓取工具
 
+## 📰 每日新闻自动推送
+
+项目集成了每日新闻自动推送功能，每天早上 8:00 自动收集 AI 和游戏行业资讯并发送到飞书。
+
+### 功能特性
+
+- ✅ **自动收集**：DuckDuckGo 搜索 AI 和游戏行业新闻
+- ✅ **智能过滤**：只推送最近的新闻，自动去重
+- ✅ **分类整理**：AI 资讯和游戏资讯各最多 3 条
+- ✅ **富文本格式**：飞书消息支持链接跳转
+- ✅ **定时推送**：每天早上 8:00 自动执行（macOS launchd）
+
+### 快速配置
+
+1. **配置飞书参数**（在 `.env` 文件中）：
+```bash
+FEISHU_APP_ID=your-feishu-app-id
+FEISHU_APP_SECRET=your-feishu-app-secret
+FEISHU_USER_OPEN_ID=your-feishu-user-open-id
+```
+
+2. **安装定时任务**：
+```bash
+./setup_daily_news.sh
+```
+
+3. **手动测试**：
+```bash
+./daily_news.sh
+```
+
+详细说明请查看 [每日新闻配置指南](docs/README_DAILY_NEWS.md)。
+
 ## 📝 使用示例
 
 ### 方法1：使用智能路由（推荐）
@@ -231,11 +264,13 @@ Router-Hao 会自动：
 
 ## 📚 文档导航
 
+- **[CHANGELOG](CHANGELOG.md)** - 项目更新日志和历史记录 🆕
 - **[使用指南](docs/README_USAGE.md)** - 如何开始使用，常见问题解答
 - **[Agent 配置说明](docs/README_AGENTS.md)** - 所有 Agent 的详细介绍
 - **[Router-Hao 使用指南](docs/README_ROUTER.md)** - 智能路由助手的使用方法和路由规则
 - **[规则管理说明](docs/README_RULES.md)** - 统一的规则管理和 `.cursorrules` 使用指南
 - **[MCP 协议说明](docs/README_MCP.md)** - MCP 服务器配置和使用
+- **[每日新闻配置指南](docs/README_DAILY_NEWS.md)** - 每日新闻自动推送的配置和使用
 - **[故障排除指南](docs/TROUBLESHOOTING.md)** - 常见问题和解决方案
 
 ## 🔒 安全最佳实践
